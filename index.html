@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TVJS — QA Team</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --orange: #ff6b2b;
+      --orange-light: #ff8f5e;
+      --orange-glow: rgba(255, 107, 43, 0.15);
+      --purple: #7c3aed;
+      --purple-light: #a78bfa;
+      --purple-glow: rgba(124, 58, 237, 0.12);
+      --bg: #fdf6f0;
+      --bg-alt: #fff7f2;
+      --surface: #ffffff;
+      --text: #2d1b4e;
+      --text-muted: #7a6b8a;
+      --border: #f0e4da;
+      --radius: 20px;
+    }
+
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- Decorative blobs --- */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .blob-orange {
+      background: var(--orange-glow);
+      width: 500px;
+      height: 500px;
+    }
+
+    .blob-purple {
+      background: var(--purple-glow);
+      width: 400px;
+      height: 400px;
+    }
+
+    /* --- Hero --- */
+    .hero {
+      text-align: center;
+      padding: 80px 24px 50px;
+      position: relative;
+    }
+
+    .hero .blob-orange { top: -200px; left: -100px; }
+    .hero .blob-purple { top: -100px; right: -80px; }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 8px 20px;
+      background: linear-gradient(135deg, var(--orange), var(--purple));
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--orange), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      max-width: 540px;
+      margin: 0 auto;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      font-weight: 600;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* --- Stats --- */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      padding: 10px 24px 60px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat {
+      text-align: center;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 30px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat:hover {
+      transform: translateY(-4px) rotate(-1deg);
+      border-color: var(--orange-light);
+    }
+
+    .stat-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--orange), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* --- Section titles --- */
+    .section-title {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .section-title span {
+      background: linear-gradient(135deg, var(--orange), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto 48px;
+      font-weight: 600;
+    }
+
+    /* --- Team Grid --- */
+    .team-section {
+      padding: 20px 24px 80px;
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-6px) rotate(-0.5deg);
+      box-shadow: 0 16px 48px rgba(124, 58, 237, 0.1), 0 8px 24px rgba(255, 107, 43, 0.08);
+      border-color: var(--orange-light);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: -3px;
+      right: -3px;
+      height: 6px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background: linear-gradient(90deg, var(--orange), var(--purple));
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+      border: 3px solid var(--orange-light);
+    }
+
+    .card-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .card-role {
+      font-size: 0.8rem;
+      color: var(--purple);
+      font-weight: 700;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-location, .card-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .card-location::before { content: '📍'; font-size: 0.72rem; }
+    .card-date::before { content: '📅'; font-size: 0.72rem; }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 18px;
+      line-height: 1.65;
+      font-weight: 600;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 4px 14px;
+      background: linear-gradient(135deg, var(--orange-glow), var(--purple-glow));
+      border: 2px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--purple);
+    }
+
+    /* --- Apps --- */
+    .apps-section {
+      padding: 20px 24px 80px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 18px;
+    }
+
+    .app-card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-4px) rotate(0.5deg);
+      border-color: var(--purple-light);
+    }
+
+    .app-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .app-customer {
+      font-size: 0.78rem;
+      color: var(--purple);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .app-status {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 100px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .app-status.production {
+      background: rgba(52, 211, 153, 0.15);
+      color: #059669;
+      border: 2px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .app-status.dev {
+      background: rgba(255, 107, 43, 0.1);
+      color: var(--orange);
+      border: 2px solid rgba(255, 107, 43, 0.25);
+    }
+
+    .app-platforms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .app-platforms span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      background: var(--bg-alt);
+      border-radius: 8px;
+      color: var(--text-muted);
+    }
+
+    /* --- Mission --- */
+    .mission-section {
+      padding: 60px 24px 80px;
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .mission-card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 22px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mission-card:hover {
+      transform: translateY(-4px) rotate(0.5deg);
+      border-color: var(--purple-light);
+    }
+
+    .mission-icon {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .mission-card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .mission-card p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.65;
+      font-weight: 600;
+    }
+
+    /* --- Roles --- */
+    .roles-section {
+      padding: 20px 24px 80px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 20px;
+    }
+
+    .role-card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .role-card:hover {
+      transform: translateY(-4px) rotate(-0.5deg);
+      border-color: var(--orange-light);
+    }
+
+    .role-card h3 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--purple);
+    }
+
+    .role-card ul { list-style: none; padding: 0; }
+
+    .role-card li {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.8;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .role-card li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--orange);
+      font-weight: 900;
+    }
+
+    /* --- Tools --- */
+    .tools-section {
+      padding: 20px 24px 80px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .tools-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .tool-chip {
+      padding: 10px 24px;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .tool-chip:hover {
+      border-color: var(--orange-light);
+      background: var(--bg-alt);
+      transform: translateY(-2px) rotate(-1deg);
+    }
+
+    /* --- Contact --- */
+    .contact-section {
+      padding: 20px 24px 80px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 560px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+
+    .contact-card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .contact-card h3 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--purple);
+    }
+
+    .contact-item {
+      display: block;
+      padding: 6px 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .contact-item code {
+      color: var(--orange);
+      background: var(--orange-glow);
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    /* --- Footer --- */
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      background: linear-gradient(135deg, var(--orange), var(--purple));
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    footer strong {
+      color: #fff;
+    }
+
+    /* --- Animations --- */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-2deg); }
+      75% { transform: rotate(2deg); }
+    }
+
+    .animate {
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards;
+    }
+
+    .animate-d1 { animation-delay: 0.08s; }
+    .animate-d2 { animation-delay: 0.16s; }
+    .animate-d3 { animation-delay: 0.24s; }
+    .animate-d4 { animation-delay: 0.32s; }
+    .animate-d5 { animation-delay: 0.4s; }
+    .animate-d6 { animation-delay: 0.48s; }
+    .animate-d7 { animation-delay: 0.56s; }
+    .animate-d8 { animation-delay: 0.64s; }
+
+    .hero-badge { animation: fadeUp 0.5s ease forwards, wiggle 2s ease-in-out 1s infinite; }
+  </style>
+</head>
+<body>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="blob blob-orange"></div>
+    <div class="blob blob-purple"></div>
+    <div class="hero-badge">Quality Assurance</div>
+    <h1 class="animate animate-d1">Meet the <span>TVJS QA Team</span></h1>
+    <p class="animate animate-d2">
+      Lisbon &amp; Lyon — Ensuring every release meets the highest standards of quality, reliability, and performance.
+    </p>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="stat animate animate-d2">
+      <div class="stat-value">8</div>
+      <div class="stat-label">Team Members</div>
+    </div>
+    <div class="stat animate animate-d3">
+      <div class="stat-value">4</div>
+      <div class="stat-label">Customers</div>
+    </div>
+    <div class="stat animate animate-d4">
+      <div class="stat-value">7+</div>
+      <div class="stat-label">Platforms</div>
+    </div>
+    <div class="stat animate animate-d5">
+      <div class="stat-value">2</div>
+      <div class="stat-label">Offices</div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="team-section">
+    <h2 class="section-title">The <span>Team</span></h2>
+    <p class="section-subtitle">Passionate professionals dedicated to delivering bug-free experiences.</p>
+
+    <div class="team-grid">
+
+      <div class="card animate animate-d1">
+        <div class="card-header">
+          <img class="avatar" src="trombi/dana.png" alt="Dana Purecel" style="object-fit: cover;">
+          <div>
+            <div class="card-name">Dana P.</div>
+            <div class="card-role">QA Team Lead</div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="card-location">Lyon, France</span>
+          <span class="card-date">Oct 2024</span>
+        </div>
+        <p class="card-desc">Loves running and hiking, listening to birds singing, reading books that are too sad, and watching feminist movie commentaries (even when she hasn't seen the movies). Loves all dogs but extra loves the silly ones.</p>
+        <div class="card-tags">
+          <span class="tag">Leadership</span>
+          <span class="tag">Strategy</span>
+          <span class="tag">Coordination</span>
+        </div>
+      </div>
+
+      <div class="card animate animate-d2">
+        <div class="card-header">
+          <img class="avatar" src="trombi/arthur.png" alt="Arthur Bochard" style="object-fit: cover;">
+          <div>
+            <div class="card-name">Arthur B.</div>
+            <div class="card-role">QA Tech Lead</div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="card-location">Lyon, France</span>
+          <span class="card-date">Sept 2022</span>
+        </div>
+        <p class="card-desc">Bug hunter and process optimizer — he likes making the team's work smoother and easier. When not automating or breaking things in QA, he's a regular runner and mountain addict who loves to try new spicy recipes (as a cook and as a DJ).</p>
+        <div class="card-tags">
+          <span class="tag">Tech Lead</span>
+          <span class="tag">Automation</span>
+          <span class="tag">Process</span>
+        </div>
+      </div>
+
+      <div class="card animate animate-d3">
+        <div class="card-header">
+          <img class="avatar" src="trombi/said.png" alt="Saïd Mazari Kebir" style="object-fit: cover;">
+          <div>
+            <div class="card-name">Saïd M.</div>
+            <div class="card-role">QA Engineer</div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="card-location">Lyon, France</span>
+          <span class="card-date">Sept 2022</span>
+        </div>
+        <p class="card-desc">One of the team's founding members, bringing solid QA expertise and experience to every project.</p>
+        <div class="card-tags">
+          <span class="tag">QA</span>
+          <span class="tag">Testing</span>
+        </div>
+      </div>
+
+      <div class="card animate animate-d4">
+        <div class="card-header">
+          <img class="avatar" src="trombi/jordan.png" alt="Jordan Bonnefoy" style="object-fit: cover;">
+          <div>
+            <div class="card-name">Jordan B.</div>
+            <div class="card-role">QA Engineer</div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="card-location">Lyon, France</span>
+          <span class="card-date">May 2024</span>
+        </div>
+        <p class="card-desc">Former athlete (lol no) turned professional chiller. When not lost in a fantasy book (praise Robin Hobb) or dancing salsa, usually in the kitchen adding way too many spices or garlic. Proud parent of two little demons: a tiny hyperactive kitten (Elyos) and a very sleepy senior cat (Tefi).</p>
+        <div class="card-tags">
+          <span class="tag">QA</span>
+          <span class="tag">Testing</span>
+          <span class="tag">Cats</span>
+        </div>
+      </div>
+
+      <div class="card animate animate-d5">
+        <div class="card-header">
+          <img class="avatar" src="trombi/lylia.png" alt="Lylia Ben Zekri" style="object-fit: cover;">
+          <div>
+            <div class="card-name">Lylia B.</div>
+            <div class="card-role">QA Engineer</div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="card-location">Lyon, France</span>
+          <span class="card-date">Mar 2025</span>
+        </div>
+        <p class="card-desc">Dedicated cat lover. Makes stories up in her free time. Avid reader of all things thriller and mystery. Can be a bit dramatic but it's for the plot. Starting new projects (that she'll never finish) gives her life.</p>
+        <div class="card-tags">
+          <span class="tag">QA</span>
+          <span class="tag">Testing</span>
+          <span class="tag">Stories</span>
+        </div>
+      </div>
+
+      <div class="card animate animate-d6">
+        <div class="card-header">
+          <img class="avatar" src="trombi/marina.png" alt="Marina Tretjakova" style="object-fit: cover;">
+          <div>
+            <div class="card-name">Marina T.</div>
+            <div class="card-role">QA Engineer</div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="card-location">Lisbon, Portugal</span>
+          <span class="card-date">Sept 2025</span>
+        </div>
+        <p class="card-desc">Bringing quality expertise from the Lisbon office to strengthen the team's cross-site collaboration.</p>
+        <div class="card-tags">
+          <span class="tag">QA</span>
+          <span class="tag">Lisbon</span>
+        </div>
+      </div>
+
+      <div class="card animate animate-d7">
+        <div class="card-header">
+          <img class="avatar" src="trombi/ismail.png" alt="Ismail Hassouni" style="object-fit: cover;">
+          <div>
+            <div class="card-name">Ismail H.</div>
+            <div class="card-role">QA Engineer</div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="card-location">Lyon, France</span>
+          <span class="card-date">Feb 2026</span>
+        </div>
+        <p class="card-desc">The newest addition to the Lyon office, eager to contribute and grow within the QA team.</p>
+        <div class="card-tags">
+          <span class="tag">QA</span>
+          <span class="tag">Testing</span>
+        </div>
+      </div>
+
+      <div class="card animate animate-d8">
+        <div class="card-header">
+          <img class="avatar" src="trombi/ana.png" alt="Ana Dala" style="object-fit: cover;">
+          <div>
+            <div class="card-name">Ana D.</div>
+            <div class="card-role">QA Engineer</div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="card-location">Lisbon, Portugal</span>
+          <span class="card-date">Feb 2026</span>
+        </div>
+        <p class="card-desc">Joining the Lisbon team to expand the QA coverage across both offices.</p>
+        <div class="card-tags">
+          <span class="tag">QA</span>
+          <span class="tag">Lisbon</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Apps -->
+  <section class="apps-section">
+    <h2 class="section-title">Applications We <span>Test</span></h2>
+    <p class="section-subtitle">Smart TV applications deployed across multiple clients and platforms.</p>
+
+    <div class="apps-grid">
+      <div class="app-card">
+        <div class="app-name">M6+</div>
+        <div class="app-customer">M6 France</div>
+        <span class="app-status production">Production</span>
+        <div class="app-platforms">
+          <span>Tizen</span><span>WebOS</span><span>HbbTV</span><span>Philips</span>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-name">Videoland</div>
+        <div class="app-customer">RTL Netherlands</div>
+        <span class="app-status production">Production</span>
+        <div class="app-platforms">
+          <span>Tizen</span><span>WebOS</span><span>Philips</span><span>Hisense</span><span>PS4</span>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-name">RTL+ HU</div>
+        <div class="app-customer">RTL Hungary</div>
+        <span class="app-status production">Production</span>
+        <div class="app-platforms">
+          <span>Tizen</span><span>WebOS</span><span>Hisense</span><span>PS4</span>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-name">RTL+ DE</div>
+        <div class="app-customer">RTL Germany</div>
+        <span class="app-status dev">Under Development</span>
+        <div class="app-platforms">
+          <span>Tizen</span><span>WebOS</span><span>Panasonic</span><span>HbbTV</span><span>Hisense</span><span>Foxxum</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What We Do -->
+  <section class="mission-section">
+    <h2 class="section-title">What We <span>Do</span></h2>
+    <p class="section-subtitle">Validate, automate, and continuously ensure release quality and feature compliance.</p>
+
+    <div class="mission-grid">
+      <div class="mission-card">
+        <div class="mission-icon">🔄</div>
+        <h3>Continuous Validation</h3>
+        <p>PR reviews, sprint rituals, ticket verification, and Squash test case framing — embedded in every dev team.</p>
+      </div>
+      <div class="mission-card">
+        <div class="mission-icon">🚀</div>
+        <h3>Homologation</h3>
+        <p>Monthly release validation across all customers and platforms, culminating in GO/NO GO decisions and published reports.</p>
+      </div>
+      <div class="mission-card">
+        <div class="mission-icon">⚙️</div>
+        <h3>Automation</h3>
+        <p>Regression and E2E suites via Suitest, run before every homologation to catch regressions early.</p>
+      </div>
+      <div class="mission-card">
+        <div class="mission-icon">🔍</div>
+        <h3>Exploratory Testing</h3>
+        <p>Smoke and creative testing at key phases to uncover edge cases that scripted tests miss.</p>
+      </div>
+      <div class="mission-card">
+        <div class="mission-icon">📺</div>
+        <h3>Cross-Platform</h3>
+        <p>Validation across Tizen, WebOS, HbbTV, PS4, Hisense, Panasonic, Philips, and Foxxum devices.</p>
+      </div>
+      <div class="mission-card">
+        <div class="mission-icon">📊</div>
+        <h3>Reporting</h3>
+        <p>Homologation reports, Airtable dashboards, and Squash metrics giving real-time visibility into quality.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roles -->
+  <section class="roles-section">
+    <h2 class="section-title">Team <span>Roles</span></h2>
+    <p class="section-subtitle">Specialized responsibilities that keep quality on track.</p>
+
+    <div class="roles-grid">
+      <div class="role-card">
+        <h3>Core / Player QA</h3>
+        <ul>
+          <li>Validate tickets and features continuously</li>
+          <li>Frame and review Squash test cases</li>
+          <li>Participate in dev team ceremonies</li>
+          <li>Write automation tests when assigned</li>
+        </ul>
+      </div>
+      <div class="role-card">
+        <h3>Release QA</h3>
+        <ul>
+          <li>Lead the homologation process</li>
+          <li>Create and publish release reports</li>
+          <li>Define device coverage per release</li>
+          <li>Integrate automation results</li>
+        </ul>
+      </div>
+      <div class="role-card">
+        <h3>Sentinels</h3>
+        <ul>
+          <li>Automation Sentinel: oversee automated testing before homologation</li>
+          <li>Exploratory Sentinel: smoke and creative testing at key phases</li>
+          <li>Squash Sentinel: maintain test case consistency and linkages</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tools -->
+  <section class="tools-section">
+    <h2 class="section-title">Our <span>Toolbox</span></h2>
+    <p class="section-subtitle">The tools powering our QA workflows.</p>
+
+    <div class="tools-list">
+      <span class="tool-chip">Squash</span>
+      <span class="tool-chip">Suitest</span>
+      <span class="tool-chip">TargetProcess</span>
+      <span class="tool-chip">Airtable</span>
+      <span class="tool-chip">GitHub Actions</span>
+      <span class="tool-chip">Google Suite</span>
+      <span class="tool-chip">Slack</span>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact-section">
+    <h2 class="section-title">Contact <span>Us</span></h2>
+    <p class="section-subtitle">Reach us through Teams or Slack.</p>
+
+    <div class="contact-grid">
+      <div class="contact-card">
+        <h3>Teams</h3>
+        <span class="contact-item"><code>@tvjs-qa-sherlock-fr</code></span>
+        <span class="contact-item"><code>@tvjs-qa</code> <br><small style="color: var(--text-muted);">Includes QA Lyon &amp; QA EPAM</small></span>
+        <span class="contact-item"><code>@tvjs-qa-sherlock-referent</code> <br><small style="color: var(--text-muted);">Pings Arthur &amp; Dana</small></span>
+      </div>
+      <div class="contact-card">
+        <h3>Channels</h3>
+        <span class="contact-item"><code>#service-tvjs</code></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p><strong>TVJS</strong> QA Team &mdash; Lisbon &amp; Lyon</p>
+  </footer>
+
+</body>
+</html>
